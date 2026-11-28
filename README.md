@@ -147,7 +147,7 @@ PORT=4174 DB_PATH=./data/restored.sqlite npm start
 | `public/` | Русский адаптивный UI поставщика и клиента |
 | `maintenance.js` | Backup/restore с проверкой целостности и чисел |
 | `test/` | API, security, production, process и браузерные проверки |
-| `site/` | Статический лендинг без внешних зависимостей |
+| `docs/` | Статический лендинг без внешних зависимостей |
 | `Dockerfile`, `docker-compose.yml` | Self-hosted запуск с volume и healthcheck |
 | `COMMERCIAL.md` | Платные услуги и черновик цен |
 
