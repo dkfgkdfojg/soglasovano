@@ -1,0 +1,15 @@
+.git
+.github
+data
+artifacts
+node_modules
+.env
+.env.*
+!.env.example
+test
+site
+*.sqlite*
+*.log
+README.md
+COMMERCIAL.md
+LICENSE

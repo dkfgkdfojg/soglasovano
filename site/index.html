@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Согласовано — сметы и версии без потерянных правок</title>
+  <meta name="description" content="Self-hosted согласование смет для небольших подрядчиков: версии, ссылка на конкретную версию, запрос изменений и сохранённая история. Установка на ваш сервер.">
+  <meta name="color-scheme" content="light">
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --paper-2: #ebe3d2;
+      --ink: #23211c;
+      --muted: #6b6457;
+      --line: #cfc4ad;
+      --accent: #b4472e;
+      --accent-dark: #8c3521;
+      --ok: #2f6b4f;
+      --card: #fffdf7;
+      --max: 1080px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.6 Georgia, "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-dark); text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
+    header.site {
+      border-bottom: 1px solid var(--line);
+      background: rgba(244, 239, 228, .92);
+      position: sticky; top: 0; z-index: 10;
+    }
+    header.site .wrap {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 14px 0;
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--ink); letter-spacing: -.01em; }
+    .brand span { color: var(--accent); }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; font: 14px/1.3 system-ui, sans-serif; }
+    nav a { text-decoration: none; color: var(--muted); }
+    nav a:hover { color: var(--ink); }
+    .hero { padding: 64px 0 40px; }
+    .eyebrow {
+      font: 700 12px/1.3 system-ui, sans-serif;
+      letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+      margin: 0 0 14px;
+    }
+    h1 { font-size: clamp(2.1rem, 6vw, 4.1rem); line-height: 1.03; letter-spacing: -.035em; margin: 0 0 22px; max-width: 16ch; }
+    .lead { font-size: clamp(1.05rem, 2.2vw, 1.32rem); color: #423d34; max-width: 58ch; margin: 0 0 30px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 13px 22px; border-radius: 4px; border: 1px solid var(--accent-dark);
+      background: var(--accent); color: #fffaf0; text-decoration: none;
+      font: 700 15px/1.2 system-ui, sans-serif;
+    }
+    .button:hover { background: var(--accent-dark); color: #fffaf0; }
+    .button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .button.ghost:hover { background: var(--paper-2); color: var(--ink); }
+    .micro { font: 13px/1.5 system-ui, sans-serif; color: var(--muted); margin: 14px 0 0; }
+    .hero-shot {
+      margin: 38px 0 0; border: 1px solid var(--line); background: var(--card);
+      padding: 10px; box-shadow: 0 18px 40px rgba(60, 48, 28, .10);
+    }
+    .hero-shot figcaption { font: 13px/1.4 system-ui, sans-serif; color: var(--muted); padding: 10px 4px 0; }
+    section { padding: 58px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(1.5rem, 3.4vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 18px; }
+    h3 { font-size: 1.12rem; margin: 0 0 8px; }
+    p { max-width: 68ch; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .col { border-top: 3px solid var(--ink); padding-top: 16px; }
+    .col p { margin: 0; color: #423d34; }
+    .step { font: 700 12px/1 system-ui, sans-serif; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+    ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 18px; }
+    ol.steps li { counter-increment: step; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: start; }
+    ol.steps li::before {
+      content: counter(step);
+      display: grid; place-items: center; width: 34px; height: 34px;
+      border: 1px solid var(--ink); border-radius: 50%;
+      font: 700 14px/1 system-ui, sans-serif;
+    }
+    ol.steps p { margin: 0; color: #423d34; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .shots figure { margin: 0; background: var(--card); border: 1px solid var(--line); padding: 8px; }
+    .shots figure:first-child { grid-column: 1 / -1; }
+    .shots figcaption { font: 13px/1.4 system-ui, sans-serif; color: var(--muted); padding: 9px 4px 2px; }
+    .split { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: start; }
+    ul.checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    ul.checks li { padding-left: 26px; position: relative; color: #423d34; }
+    ul.checks li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--ok); font-weight: 700; }
+    .note {
+      background: var(--paper-2); border-left: 4px solid var(--accent);
+      padding: 16px 18px; font: 15px/1.55 system-ui, sans-serif; color: #423d34;
+    }
+    .note strong { color: var(--ink); }
+    .pricing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .price { background: var(--card); border: 1px solid var(--line); padding: 22px; display: flex; flex-direction: column; }
+    .price .amount { font-size: 1.55rem; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 10px; }
+    .price p { font: 14px/1.55 system-ui, sans-serif; color: var(--muted); margin: 0 0 16px; }
+    .price .tag { font: 700 11px/1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    .price .button { margin-top: auto; }
+    .limits { font: 14px/1.6 system-ui, sans-serif; color: var(--muted); }
+    footer.site { border-top: 1px solid var(--line); padding: 30px 0 44px; font: 13px/1.6 system-ui, sans-serif; color: var(--muted); }
+    footer.site a { color: var(--accent-dark); }
+    @media (max-width: 820px) {
+      .cols, .pricing { grid-template-columns: 1fr; }
+      .split { grid-template-columns: 1fr; gap: 26px; }
+      .shots { grid-template-columns: 1fr; }
+      .shots figure:first-child { grid-column: auto; }
+      nav { display: none; }
+      .hero { padding-top: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="#top"><span>с.</span> согласовано</a>
+      <nav aria-label="Разделы страницы">
+        <a href="#problem">Проблема</a>
+        <a href="#how">Как работает</a>
+        <a href="#screens">Экраны</a>
+        <a href="#security">Безопасность</a>
+        <a href="#pricing">Тарифы</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <p class="eyebrow">Self-hosted для небольших подрядчиков</p>
+      <h1>Сметы согласованы. Правки не потеряны.</h1>
+      <p class="lead">«Согласовано» фиксирует конкретную версию сметы, отправляет клиенту ссылку и сохраняет историю: что изменилось, кто запросил правки и какая версия принята. Без CRM, рассылок и облачного аккаунта.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/dkfgkdfojg/soglasovano/issues/new">Запросить установку</a>
+        <a class="button ghost" href="#how">Как это работает</a>
+      </div>
+      <p class="micro">Установка на ваш сервер · Node.js 26 или Docker · данные остаются у вас</p>
+      <figure class="hero-shot">
+        <img src="dashboard-desktop.png" alt="Рабочее пространство поставщика: список смет и история версий" width="1265" height="1398">
+        <figcaption>Рабочее место поставщика: сметы, версии, статусы и решения в одном экране.</figcaption>
+      </figure>
+    </div>
+
+    <section id="problem">
+      <div class="wrap">
+        <h2>Проблема не в смете, а в переписке вокруг неё</h2>
+        <div class="cols">
+          <div class="col">
+            <div class="step">01</div>
+            <h3>Версии расходятся</h3>
+            <p>PDF в почте, правки в мессенджере, итоговая сумма — в устном разговоре. Непонятно, какая версия последняя и что именно согласовали.</p>
+          </div>
+          <div class="col">
+            <div class="step">02</div>
+            <h3>Правки теряются</h3>
+            <p>Клиент просит изменить одну позицию, поставщик пересобирает файл целиком. Старый комментарий остаётся в другом чате.</p>
+          </div>
+          <div class="col">
+            <div class="step">03</div>
+            <h3>Нет следа решения</h3>
+            <p>Через месяц сложно доказать, что клиент принял версию 2, а не версию 1. История решений не собирается сама.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="wrap split">
+        <div>
+          <h2>Одна версия. Явное решение. Сохранённая история.</h2>
+          <ol class="steps">
+            <li><div><h3>Создай смету</h3><p>Клиент, объём работ, позиции, количество и цена. Внутренняя заметка остаётся у поставщика.</p></div></li>
+            <li><div><h3>Опубликуй версию</h3><p>Выбери срок ссылки. Ссылка открывает только эту версию и не требует регистрации клиента.</p></div></li>
+            <li><div><h3>Получи решение</h3><p>Клиент согласует версию или запрашивает изменения с обязательным комментарием.</p></div></li>
+            <li><div><h3>Вернись с новой версией</h3><p>Измени состав и опубликуй следующий номер. Прежняя версия и комментарий остаются в истории.</p></div></li>
+          </ol>
+        </div>
+        <div>
+          <div class="note">
+            <strong>Что фиксируется навсегда.</strong> Опубликованная версия, решение, комментарий и события не редактируются и не удаляются через приложение. Новый черновик не отменяет прежнее согласование.
+          </div>
+          <p style="margin-top:22px">После публикации новой версии старые ссылки перестают действовать. Уже принятое решение при этом сохраняется. Ссылку можно отозвать отдельно.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="wrap">
+        <h2>Как выглядит работа</h2>
+        <div class="shots">
+          <figure>
+            <img src="review-desktop.png" alt="Клиентский экран согласования версии сметы" width="1265" height="1006" loading="lazy">
+            <figcaption>Клиент видит состав, сумму и решение. Внутренние заметки не показываются.</figcaption>
+          </figure>
+          <figure>
+            <img src="login-desktop.png" alt="Экран входа в рабочее пространство" width="1280" height="1000" loading="lazy">
+            <figcaption>Вход поставщика. Каждое рабочее пространство видит только свои сметы.</figcaption>
+          </figure>
+          <figure>
+            <img src="dashboard-desktop.png" alt="Список смет и история версий" width="1265" height="1398" loading="lazy">
+            <figcaption>История версий, статусы и экспорт JSON/CSV для бухгалтерии и архива.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="included">
+      <div class="wrap split">
+        <div>
+          <h2>Что входит в продукт</h2>
+          <ul class="checks">
+            <li>Рабочее место поставщика: сметы, черновики, версии, статусы.</li>
+            <li>Клиентская ссылка на конкретную версию, срок действия и отзыв.</li>
+            <li>Согласование или запрос изменений с комментарием.</li>
+            <li>Неизменяемая история версий и событий.</li>
+            <li>Экспорт JSON и CSV с защитой от формул в таблицах.</li>
+            <li>Резервная копия и восстановление в отдельный файл.</li>
+            <li>Русский адаптивный интерфейс без сборки и npm-зависимостей.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Что не входит</h2>
+          <ul class="checks">
+            <li>CRM, бухгалтерия, платежи и рассылки.</li>
+            <li>Загрузка файлов и PDF-дизайнер.</li>
+            <li>Регистрация клиентов, роли и восстановление пароля.</li>
+            <li>Сертифицированная электронная подпись.</li>
+            <li>Автоматический деплой и SLA по умолчанию.</li>
+          </ul>
+          <p class="limits">Границы указаны честно: продукт решает узкую задачу согласования версий, а не заменяет весь контур продаж.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap">
+        <h2>Безопасность и владение данными</h2>
+        <div class="split">
+          <div>
+            <ul class="checks">
+              <li>Пароли хранятся как scrypt-хеши с индивидуальной солью.</li>
+              <li>Сессии — случайные токены, в базе только SHA-256 хеш, cookie HttpOnly и SameSite=Strict.</li>
+              <li>Все изменения требуют точного Origin; действия поставщика — сессию и CSRF-токен.</li>
+              <li>Доступ к сметам ограничен рабочим пространством, включая экспорт.</li>
+              <li>CSP, запрет встраивания, no-store, no-referrer, nosniff.</li>
+              <li>SQL-параметризация, ограничение JSON-тела, экранирование CSV.</li>
+              <li>Healthcheck проверяет целостность SQLite.</li>
+            </ul>
+          </div>
+          <div>
+            <div class="note">
+              <strong>Данные остаются на вашем сервере.</strong> Нет внешних API, аналитики, облачной базы и отправки ссылок. SQLite-файл и резервные копии не зашифрованы: доступ к серверу и папке данных нужно ограничить.
+            </div>
+            <p class="limits">Приложение рассчитано на self-hosted запуск за HTTPS-прокси. Оно не является сертифицированной электронной подписью и не заменяет юридическую проверку документов.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <h2>Тарифы — черновик-гипотеза</h2>
+        <p>Код доступен бесплатно по MIT. Платные услуги помогают поставить и адаптировать продукт. Цены ниже — ориентир для первого пилота; владелец продукта может их изменить.</p>
+        <div class="pricing">
+          <div class="price">
+            <span class="tag">Старт</span>
+            <div class="amount">от 4 900 ₽</div>
+            <p>Установка на ваш сервер, Docker или Node.js, первичная настройка, проверка входа и резервной копии.</p>
+            <a class="button ghost" href="https://github.com/dkfgkdfojg/soglasovano/issues/new">Запросить установку</a>
+          </div>
+          <div class="price">
+            <span class="tag">Под компанию</span>
+            <div class="amount">от 7 900 ₽</div>
+            <p>Название рабочего пространства, учётные записи, шаблон сметы, тексты, домен и HTTPS.</p>
+            <a class="button ghost" href="https://github.com/dkfgkdfojg/soglasovano/issues/new">Обсудить настройку</a>
+          </div>
+          <div class="price">
+            <span class="tag">Поддержка</span>
+            <div class="amount">от 1 900 ₽/мес</div>
+            <p>Консультации, обновления, помощь с резервными копиями и разбор инцидентов. Без круглосуточного SLA по умолчанию.</p>
+            <a class="button ghost" href="https://github.com/dkfgkdfojg/soglasovano/issues/new">Спросить о поддержке</a>
+          </div>
+        </div>
+        <p class="micro">Обучение — от 2 900 ₽ за сессию, доработки — по оценке после брифа. Хостинг, домен и налоги не включены. Это не публичная оферта.</p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <h2>Запросить установку</h2>
+        <p>Опиши задачу в GitHub Issues: способ установки, число сотрудников и клиентов, нужные доработки и срок. Не присылай пароли, персональные данные клиентов и содержимое рабочей базы.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/dkfgkdfojg/soglasovano/issues/new">Открыть GitHub Issues</a>
+        </div>
+        <p class="micro">Если репозиторий опубликован под другим именем, замени ссылку на актуальный адрес Issues.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <p>«Согласовано» · self-hosted согласование смет · лицензия MIT · <a href="https://github.com/dkfgkdfojg/soglasovano/issues/new">GitHub Issues</a></p>
+      <p>Названия и данные на скриншотах синтетические. Продукт не обещает доход или рост продаж.</p>
+    </div>
+  </footer>
+</body>
+</html>

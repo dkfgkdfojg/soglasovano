@@ -1,0 +1,17 @@
+services:
+  soglasovano:
+    build: .
+    image: soglasovano:local
+    container_name: soglasovano
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 4173
+      HOST: 0.0.0.0
+      DB_PATH: /app/data/soglasovano.sqlite
+    ports:
+      - "127.0.0.1:4173:4173"
+    volumes:
+      - ./data:/app/data
